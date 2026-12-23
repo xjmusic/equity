@@ -1,0 +1,18 @@
+# One row of XJ music's equity table: Vernon G. on schedule D1.
+#
+# To log hours, add an entry at the bottom of this file and open a pull request.
+# Nothing above your new entry may change, a mistake included: a correction is a
+# new entry. How to write one: CONTRIBUTING.md, at the top of this repository.
+
+schedule: D1
+
+# Hours booked before this repository existed, carried over on 2026-12-23 from
+# the spreadsheet that kept the pool until then. `itemized` is where their detail
+# is filled in: it documents these hours and adds none.
+opening:
+  as_of: 2026-12-23
+  hours: 510
+  itemized: []
+
+# Hours logged in this repository. Every entry adds to the row.
+entries: []

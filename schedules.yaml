@@ -1,0 +1,133 @@
+# The schedule book of the XJ Music founders pool.
+#
+# A schedule is the bargain a contributor elects when they join: what an hour of
+# their work pays in cash, and what it earns in points. Two numbers, and they are
+# the whole contract: cash_rate and points_rate.
+#
+# Neither number is negotiated. Both follow from three things the schedule states:
+#
+#   base         what an hour in this kind of role earns in points with no cash at all
+#   market_rate  what an hour in this role would cost in cash alone, in dollars
+#   discount     the share of that rate the contributor takes in points instead
+#
+#   cash_rate    =  market_rate × (1 − discount), rounded down to a dollar
+#   points_rate  =  base × discount
+#
+# A schedule with no cash states neither market_rate nor discount. The whole hour is
+# taken in points, so its points_rate is its base.
+#
+# The check (`python3 equity.py check`) recomputes every rate here and refuses a
+# file where a stated rate is not the one the arithmetic gives. It refuses a base
+# above one point an hour, so no hour ever earns a multiple. And it refuses a
+# change to a schedule that is already merged: a different bargain is a new
+# schedule, with a new code.
+
+bases:
+  senior-direct-participant:
+    name: Senior Direct Participant
+    points: 1.0
+  senior-hired-contributor:
+    name: Senior Hired Contributor
+    points: 0.6
+  senior-advisor:
+    name: Senior Advisor
+    points: 0.4
+  junior-direct-participant:
+    name: Junior Direct Participant
+    points: 0.3
+  junior-hired-contributor:
+    name: Junior Hired Contributor
+    points: 0.2
+
+schedules:
+  A1:
+    name: Founder
+    base: senior-direct-participant
+    points_rate: 1.0
+
+  A2:
+    name: Core Collaborator
+    base: senior-hired-contributor
+    points_rate: 0.6
+
+  C1:
+    name: Comms Manager (Stretch)
+    base: senior-direct-participant
+    market_rate: 75
+    discount: 0.66
+    cash_rate: 25
+    points_rate: 0.66
+
+  D1:
+    name: Front-end Developer
+    base: senior-hired-contributor
+    market_rate: 85
+    discount: 0.29
+    cash_rate: 60
+    points_rate: 0.174
+
+  D2:
+    name: Front-end Developer (Stretch)
+    base: senior-hired-contributor
+    market_rate: 85
+    discount: 0.52
+    cash_rate: 40
+    points_rate: 0.312
+
+  I1:
+    name: Intern (Unpaid)
+    base: junior-direct-participant
+    points_rate: 0.3
+
+  I2:
+    name: Intern (Paid/Stretch)
+    base: junior-direct-participant
+    market_rate: 15
+    discount: 0.66
+    cash_rate: 5
+    points_rate: 0.198
+
+  I3:
+    name: Software Development Intern
+    base: senior-direct-participant
+    market_rate: 45
+    discount: 0.6
+    cash_rate: 18
+    points_rate: 0.6
+
+  L1:
+    name: Trademark & Copyright Attorney
+    base: senior-hired-contributor
+    market_rate: 350
+    discount: 0.285
+    cash_rate: 250
+    points_rate: 0.171
+
+  L2:
+    name: Patent Attorney
+    base: senior-hired-contributor
+    market_rate: 450
+    discount: 0.221
+    cash_rate: 350
+    points_rate: 0.1326
+
+  M1:
+    name: Music Director
+    base: senior-direct-participant
+    market_rate: 75
+    discount: 0.33
+    cash_rate: 50
+    points_rate: 0.33
+
+  M2:
+    name: Music Director (Stretch)
+    base: senior-direct-participant
+    market_rate: 75
+    discount: 0.66
+    cash_rate: 25
+    points_rate: 0.66
+
+  V1:
+    name: Advisor
+    base: senior-advisor
+    points_rate: 0.4

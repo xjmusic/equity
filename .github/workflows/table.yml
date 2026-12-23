@@ -1,0 +1,76 @@
+# After every change to main, the equity table is recomputed and committed.
+#
+# Nobody types the table. This job runs equity.py over the ledger, rewrites
+# equity.csv and the tables in README.md, and commits them if anything moved, so
+# every commit it makes is a dated snapshot of the whole pool.
+#
+# Before it computes anything it holds main to what main was before the push:
+# nothing that was merged may have changed. A pull request has already passed that
+# check; this is the same check for a push that never was one.
+#
+# A commit made with the workflow's own token starts no further run, so this job
+# never answers itself.
+
+name: Recompute the equity table
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: equity-table
+  cancel-in-progress: false
+
+jobs:
+  table:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main as it stands
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: ledger
+
+      - name: Check out main as it was before this push
+        if: github.event.before != '0000000000000000000000000000000000000000'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.before }}
+          path: before
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the one library the calculation needs
+        run: pip install -r ledger/requirements.txt
+
+      - name: Hold the ledger to its rules, and to what it was
+        run: |
+          if [ -d before ]; then
+            python3 ledger/equity.py check --against before --report "$GITHUB_STEP_SUMMARY"
+          else
+            python3 ledger/equity.py check
+          fi
+
+      - name: Prove the rules
+        working-directory: ledger
+        run: python3 -m unittest discover -s tests
+
+      - name: Recompute the table
+        run: python3 ledger/equity.py build
+
+      - name: Commit what moved
+        working-directory: ledger
+        run: |
+          if git diff --quiet; then
+            echo "The table already says what the ledger says."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --all --message "Recompute the equity table"
+          git push

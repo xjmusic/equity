@@ -1,0 +1,62 @@
+# Every pull request is held to the rules of the ledger, and answered with what it
+# would do to the table.
+#
+# The rules that judge a pull request are the ones already merged: the job runs the
+# base branch's copy of equity.py against the pull request's files. A change can't
+# bring its own, kinder rules along with it. The job's summary is the report of what
+# the change does to XJ music's equity table: the pool, and every row that moves.
+#
+# It needs no secret and writes nothing, so it runs the same for a fork.
+
+name: Check the ledger
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the ledger as the pull request would leave it
+        uses: actions/checkout@v4
+        with:
+          path: proposed
+
+      - name: Check out the ledger as it is
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: merged
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The one pull request judged by its own rules is the one that brings the
+      # rules to a branch that has none yet.
+      - name: Find the rules already merged
+        run: |
+          if [ -f merged/equity.py ]; then echo "RULES=merged" >> "$GITHUB_ENV"
+          else echo "RULES=proposed" >> "$GITHUB_ENV"; fi
+
+      - name: Install the one library the calculation needs
+        run: pip install -r "$RULES/requirements.txt"
+
+      - name: Hold the pull request to the rules already merged
+        env:
+          ACTOR: ${{ github.event.pull_request.user.login }}
+        run: >
+          python3 "$RULES/equity.py" check
+          --root proposed
+          --against merged
+          --actor "$ACTOR"
+          --report "$GITHUB_STEP_SUMMARY"
+
+      - name: Prove the rules the pull request would leave
+        working-directory: proposed
+        run: |
+          pip install -r requirements.txt
+          python3 -m unittest discover -s tests
